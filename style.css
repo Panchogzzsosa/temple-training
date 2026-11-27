@@ -161,6 +161,10 @@ progress { width: 100%; }
 .rest, .callout { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; background: var(--surface-raised); border-radius: 9px; color: var(--ink); }
 .rest > span { margin-inline-end: auto; }
 .rest strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.load-hint { width: 100%; display: grid; gap: .35rem; padding: 12px; border: 1px solid #536742; border-radius: 10px; background: var(--surface-raised); }
+.load-hint strong { color: var(--accent); }
+.load-preview > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: .65rem; border-bottom: 1px solid var(--line); }
+.load-preview dd { color: var(--accent); font-size: 1rem; text-align: end; letter-spacing: 0; }
 .trend { list-style: none; padding: 0; }
 .trend li { display: grid; grid-template-columns: 80px minmax(20px, 1fr) 90px; gap: 10px; align-items: center; }
 .trend meter { width: 100%; }

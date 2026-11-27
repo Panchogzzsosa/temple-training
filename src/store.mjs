@@ -49,7 +49,8 @@ export function readSet(fields, timed, loaded) {
   const rir = timed ? null : requiredNumber('rir', 0, 10, false);
   if (!Number.isInteger(amount) || Number.isNaN(kg) || (rir !== null && !Number.isInteger(rir))) return null;
   return { kg, reps: timed ? null : amount, seconds: timed ? amount : null, rir,
-    technique: fields.get('technique') === 'yes' };
+    technique: fields.get('technique') === 'yes' && fields.get('pain') !== 'yes',
+    pain: fields.get('pain') === 'yes' };
 }
 
 export function volume(sets) {
@@ -61,11 +62,12 @@ export function increaseCandidate(exposures, prescription) {
   if (exposures.length < 2) return null;
   const [current, previous] = exposures;
   const kg = current.sets[0]?.kg;
-  if (!(kg > 0)) return null;
+  if (!(kg > 0) || (current.date && current.date === previous.date)) return null;
   const eligible = [current, previous].every(exposure => {
     return exposure.recovered === true && exposure.planned === prescription.sets &&
       exposure.sets.length >= prescription.sets && exposure.sets.every(set =>
-        set.kg === kg && set.reps >= prescription.max && set.rir >= 2 && set.technique);
+        set.kg === kg && set.reps >= prescription.max && set.rir >= Math.max(2, prescription.rir || 0) &&
+        set.technique && set.pain !== true);
   });
   return eligible ? kg : null;
 }

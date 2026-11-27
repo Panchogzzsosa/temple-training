@@ -1,10 +1,11 @@
-import { exercises, createProgram, adaptProgram } from './program.mjs';
+import { exercises, createProgram } from './program.mjs';
 import { renderProfile, dayNames, equipment } from './profile.mjs';
 import { renderWellness } from './wellness.mjs';
 import { mountPhotos } from './photos.mjs';
 import { mountNutrition } from './nutrition.mjs';
 import { emptyState, loadState, saveState, localDate, monday, offsetDate, sessionKey, readSet,
-  volume, adherence, increaseCandidate } from './store.mjs';
+  volume, adherence } from './store.mjs';
+import { initialWeek, weeklyProposal, weightAdvice } from './training.mjs';
 
 const main = document.querySelector('main');
 const modal = document.querySelector('dialog');
@@ -37,6 +38,7 @@ let timerEnd = 0;
 let restStartedAt = 0;
 let feedbackTimeout;
 let currentPage;
+let displayedDate = localDate();
 
 function tell(message) {
   clearTimeout(feedbackTimeout);
@@ -77,25 +79,26 @@ function recordElapsedWeeks() {
   const current = monday();
   const missing = {};
   for (let week = state.profile.firstWeek; week <= current; week = offsetDate(week, 7)) {
-    if (!state.weeks[week]) missing[week] = planFor(week);
+    if (!state.weeks[week]) missing[week] = planFor(week, { ...state.weeks, ...missing });
   }
   if (Object.keys(missing).length) commit(next => { Object.assign(next.weeks, missing); });
 }
 
-function planFor(week) {
-  if (state.weeks[week]) return state.weeks[week];
+function planFor(week, weeks = state.weeks) {
+  if (weeks[week]) return weeks[week];
   if (!state.profile || week < state.profile.firstWeek) return [];
-  return createProgram(state.profile);
+  if (week === state.profile.firstWeek) return initialWeek(state.profile, week, state.profile.createdOn || week);
+  return weeklyProposal(state.profile, week, weeks, state.sessions, localDate()).plan;
 }
 
 function getUpcoming() {
   const week = monday();
   const today = localDate();
   const plan = planFor(week).filter(item => !state.sessions[sessionKey(week, item)]?.completedAt);
-  const session = plan.find(item => offsetDate(week, item.day) >= today) || plan[0];
+  const session = plan.find(item => offsetDate(week, item.day) >= today);
   if (session) return { session, week };
   const next = offsetDate(week, 7);
-  return { session: planFor(next)[0], week: next };
+  return { session: planFor(next).find(item => !state.sessions[sessionKey(next, item)]?.completedAt), week: next };
 }
 
 function pageHeader(kicker, title, copy = '') {
@@ -174,6 +177,8 @@ function renderHome() {
   const completed = plan.filter(item => state.sessions[sessionKey(current, item)]?.programComplete).length;
   const stats = calendarAdherence();
   const today = localDate();
+  const todaySession = session && offsetDate(week, session.day) === today;
+  const missed = plan.find(item => offsetDate(current, item.day) < today && !state.sessions[sessionKey(current, item)]);
   const dayText = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(today + 'T12:00:00'));
   main.innerHTML = `<header class="page-head home-head"><div><p class="eyebrow">${dayText}</p><h1>Hoy</h1></div>
     <a href="#progreso" class="streak-chip" aria-label="${stats.streak} sesiones en racha, ver progreso">${icon('bolt')} <strong>${stats.streak}</strong> Racha</a></header>
@@ -181,7 +186,7 @@ function renderHome() {
       <section class="sheet dashboard-week"><div class="line"><h2>Tu semana</h2><a class="quiet-link" href="#plan">Ver plan <span aria-hidden="true">↗</span></a></div>
         ${weekStrip(current, plan)}</section>
       <section class="hero">
-        <div class="hero-content"><p class="eyebrow">${draft ? 'En curso' : session ? 'Próxima sesión' : 'Primer paso'}</p>
+        <div class="hero-content"><p class="eyebrow">${draft ? 'En curso' : todaySession ? 'Entrenamiento de hoy' : session ? 'Próxima sesión' : 'Primer paso'}</p>
         <h2>${draft ? draft[1].plan.title : session ? session.title : 'Crea tu plan'}</h2>
         <p>${draft ? 'Continúa donde te quedaste.' : session ? `${dayNames[session.day]}, ${weekLabel(offsetDate(week, session.day))} · ${session.exercises.length} ejercicios` : 'Configura tu nivel, equipo y días disponibles.'}</p></div>
         ${ring('Avance del plan semanal', completed, plan.length)}
@@ -191,6 +196,8 @@ function renderHome() {
       </section>
       <aside class="sheet side"><h2>Resumen semanal</h2>
         <dl class="stat-pair"><div><dt>Sesiones completas</dt><dd>${completed}<small> / ${plan.length}</small></dd></div><div><dt>Mejor racha</dt><dd>${stats.best}<small> sesiones</small></dd></div></dl>
+        ${missed ? '<p>Tienes una sesión pendiente. Puedes retomarla desde el plan.</p>' : ''}
+        ${state.profile ? '<button class="secondary" type="button" data-action="next-plan">Ver próxima semana</button>' : ''}
         <a class="quiet-link" href="#progreso">Ver progreso <span aria-hidden="true">↗</span></a></aside>
     </div>`;
   styleRings();
@@ -216,20 +223,20 @@ function renderPlan() {
 function reviewCard() {
   if (!state.profile || selectedWeek < monday() || !planFor(selectedWeek).length) return '';
   if (planFor(selectedWeek).some(item => state.sessions[sessionKey(selectedWeek, item)])) return '';
-  return `<section class="sheet"><h2>Revisión semanal</h2><p>Revisa tu técnica y recuperación antes de empezar la semana.</p>
+  const proposal = weeklyProposal(state.profile, selectedWeek, state.weeks, state.sessions, localDate());
+  return `<section class="sheet"><h2>Revisión semanal</h2><p>${proposal.reason}</p>
     <button type="button" class="secondary" data-action="review">Revisar mi semana</button></section>`;
 }
 
 function showReview() {
   const week = selectedWeek;
   const plan = planFor(week);
-  const prior = offsetDate(week, -7);
-  const preceding = state.weeks[prior] || [];
-  const completed = preceding.filter(item => state.sessions[sessionKey(prior, item)]?.programComplete).length;
+  const today = localDate();
+  const { result } = weeklyProposal(state.profile, week, state.weeks, state.sessions, today);
   const questions = [['recovered', '¿Te recuperaste bien entre sesiones?'],
     ['technique', '¿Mantuviste una técnica que pudiste controlar?'], ['pain', '¿Sentiste dolor durante alguna sesión?']];
   modal.innerHTML = `<div class="line"><h2 id="detail-title">Revisión semanal</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar revisión">✕</button></form></div>
-    <p>${completed} de ${preceding.length} sesiones completadas en la semana anterior registrada.</p>
+    <p>${result.completed} de ${result.expected} sesiones previstas completadas. Registraste entrenamiento en ${result.attended} días distintos.</p>
     <form id="checkin" aria-labelledby="detail-title">${questions.map(([name, question]) => `<fieldset><legend>${question}</legend><div class="choices">
       <label><input required type="radio" value="yes" name="${name}"> Sí</label>
       <label><input type="radio" value="no" name="${name}"> No</label></div></fieldset>`).join('')}
@@ -239,15 +246,17 @@ function showReview() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const checkin = Object.fromEntries(questions.map(([name]) => [name, fields.get(name) === 'yes']));
-    checkin.completed = preceding.length > 0 && completed === preceding.length;
-    const proposal = adaptProgram(state.profile, plan, checkin);
+    const proposal = weeklyProposal(state.profile, week, state.weeks, state.sessions, today, checkin);
+    const remaining = proposal.plan.filter(item => offsetDate(week, item.day) >= today);
     modal.innerHTML = `<h2 id="detail-title">Propuesta para tu semana</h2><p>${proposal.reason}</p>
-      <div class="actions"><button class="primary" type="button" id="apply-review">Confirmar plan</button>
+      ${remaining.length ? `<p>${remaining.map(item => dayNames[item.day]).join(' · ')}</p>` : ''}
+      <div class="actions">${remaining.length ? '<button class="primary" type="button" id="apply-review">Confirmar plan</button>' : ''}
       <form method="dialog"><button class="secondary">Cancelar</button></form></div>`;
-    modal.querySelector('#apply-review').focus();
-    modal.querySelector('#apply-review').addEventListener('click', () => {
+    const confirm = modal.querySelector('#apply-review');
+    (confirm || modal.querySelector('button')).focus();
+    confirm?.addEventListener('click', () => {
       if (plan.some(item => state.sessions[sessionKey(week, item)])) return;
-      if (!commit(next => { next.weeks[week] = proposal.program; })) return;
+      if (!commit(next => { next.weeks[week] = remaining; })) return;
       modal.close();
       renderPlan();
       main.querySelector('[data-action="review"]')?.focus();
@@ -361,9 +370,20 @@ function openSession(week, id) {
   if (!session) return;
   const key = sessionKey(week, session);
   if (state.sessions[key]) return showSession(key);
+  const suggested = session.exercises.flatMap(item => {
+    const exercise = exercises[item.id];
+    if (exercise.equipment === 'bodyweight' || exercise.unit === 'seconds') return [];
+    const advice = weightAdvice(exposures(item.id, key), item, state.loadSteps?.[item.id]);
+    if (!advice) return [];
+    const summary = advice.kg !== undefined ? `${number(advice.kg)} kg` :
+      advice.kind === 'pain' ? 'Revisar alternativa' : 'Probar una carga más ligera';
+    return [{ name: exercise.name, summary }];
+  });
   main.innerHTML = pageHeader(dayNames[session.day], session.title, 'Prepara los movimientos del día antes de registrar la primera serie.') +
     `<section class="sheet"><h2>Calentamiento</h2><ol>${session.warmup.map(item => `<li>${item}</li>`).join('')}</ol>
-      <div class="actions"><button class="primary" data-action="begin" data-week="${week}" data-id="${id}">Iniciar sesión</button><a class="secondary" href="#plan">Volver al plan</a></div></section>`;
+      <div class="actions"><button class="primary" data-action="begin" data-week="${week}" data-id="${id}">Iniciar sesión</button><a class="secondary" href="#plan">Volver al plan</a></div></section>
+      ${suggested.length ? `<section class="sheet"><h2>Cargas sugeridas</h2><dl class="load-preview">${suggested.map(item =>
+        `<div><dt>${item.name}</dt><dd>${item.summary}</dd></div>`).join('')}</dl></section>` : ''}`;
   main.focus();
 }
 
@@ -394,7 +414,46 @@ function exposures(id, key) {
     .filter(([other, log]) => other !== key && log.completedAt && log.sets[id]?.length)
     .map(([, log]) => log).sort((a, b) => b.completedAt.localeCompare(a.completedAt))
     .map(log => ({ sets: log.sets[id], recovered: log.recovered,
+      date: localDate(new Date(log.sets[id][0].at || log.startedAt || log.completedAt)),
       planned: log.plan.exercises.find(item => item.id === id)?.sets }));
+}
+
+function loadHint(advice) {
+  if (!advice) return '';
+  const text = {
+    increase: 'Alcanzaste el máximo en dos sesiones con buena técnica y margen. Considera el salto si te sientes recuperado.',
+    reduce: 'La carga reciente fue exigente. Esta carga menor ya te permitió completar el rango con buena técnica.',
+    ready: 'Cumpliste el rango en dos sesiones. Indica el salto disponible en tu equipo para calcular el siguiente peso.',
+    'large-step': 'El salto disponible es grande para esta carga. Conserva el peso mientras encuentras un incremento más pequeño.',
+    hold: 'Es tu última carga registrada. Úsala como referencia y conserva margen durante la serie.',
+    caution: 'Tu última carga fue exigente. Prueba una carga más ligera que te permita controlar el movimiento.',
+    pain: 'Registraste dolor en este ejercicio. Omite el movimiento y revisa las alternativas de tu plan.',
+  }[advice.kind];
+  return `<div class="load-hint"><p><strong>${advice.kg !== undefined ? `Carga sugerida · ${number(advice.kg)} kg` :
+    `Última carga registrada · ${number(advice.lastKg)} kg`}</strong></p><p>${text}</p><div class="actions">
+    ${advice.kg !== undefined ? `<button type="button" class="secondary" data-action="use-weight" data-id="${advice.kg}">Usar ${number(advice.kg)} kg</button>` : ''}
+    ${['ready', 'large-step', 'increase', 'hold'].includes(advice.kind) ? '<button type="button" class="secondary" data-action="load-step">Configurar salto</button>' : ''}
+  </div></div>`;
+}
+
+function configureLoadStep() {
+  const id = state.sessions[activeKey].plan.exercises[selectedExercise].id;
+  modal.innerHTML = `<div class="line"><h2 id="detail-title">Salto de carga</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar">✕</button></form></div>
+    <p>Indica cuántos kilos hay entre dos cargas consecutivas del equipo que usas para ${exercises[id].name.toLowerCase()}.</p>
+    <form id="load-step-form" aria-labelledby="detail-title"><label class="field">Incremento disponible (kg)
+      <input type="number" name="step" inputmode="decimal" min="0.01" max="100" step="0.01" value="${state.loadSteps?.[id] ?? ''}" required></label>
+    <button type="submit" class="primary">Guardar salto</button></form>`;
+  modal.showModal();
+  modal.querySelector('#load-step-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const increment = event.currentTarget.elements.step.valueAsNumber;
+    if (!(increment >= .01 && increment <= 100)) return;
+    if (!commit(next => { (next.loadSteps ??= {})[id] = increment; })) return;
+    modal.close();
+    renderWorkout();
+    main.querySelector('.load-hint button')?.focus();
+    tell('Salto guardado.');
+  });
 }
 
 function renderWorkout() {
@@ -406,12 +465,12 @@ function renderWorkout() {
   const sets = log.sets[item.id] || [];
   const latest = sets.at(-1);
   const previous = exposures(item.id, activeKey);
-  const candidate = increaseCandidate(previous, item);
   const edit = sets[editIndex];
   const total = log.plan.exercises.reduce((sum, entry) => sum + entry.sets, 0);
   const logged = log.plan.exercises.reduce((sum, entry) => sum + Math.min(entry.sets, log.sets[entry.id]?.length || 0), 0);
   const timed = exercise.unit === 'seconds';
   const loaded = exercise.equipment !== 'bodyweight' && !timed;
+  const advice = loaded ? weightAdvice(previous, item, state.loadSteps?.[item.id]) : null;
   main.innerHTML = pageHeader(log.completedAt ? (log.programComplete ? 'Sesión completa' : 'Sesión parcial') : 'Entrenamiento en curso', log.plan.title) +
     `<div class="workout-grid"><aside class="sheet workout-nav"><h2>Ejercicios</h2><progress max="${total}" value="${logged}" aria-label="Series de la sesión"></progress>
       <p class="muted">${logged} de ${total} series previstas</p>
@@ -419,20 +478,22 @@ function renderWorkout() {
     <section class="sheet work-area"><p class="eyebrow">${exercise.group}</p><h2>${exercise.name}</h2>
       <p>${item.sets} series · ${item.min}–${item.max} ${timed ? 's' : 'reps'} · ${item.rest} s de descanso${timed ? '' : ` · RIR ${item.rir}`}</p>
       <button type="button" class="secondary" data-action="detail" data-id="${item.id}">Ver técnica y video</button>
-      ${candidate && !log.completedAt ? `<p class="callout">En dos sesiones completaste las series con ${number(candidate)} kg, buena técnica y margen. Si te sientes recuperado, considera el menor incremento disponible.</p>` : ''}
+      ${!log.completedAt && !edit && !sets.length ? loadHint(advice) : ''}
       ${log.completedAt && !edit ? '' : `<div id="rest" class="rest" hidden><span>Descanso <strong role="timer"></strong></span>
         <button class="secondary small" data-action="rest" data-id="-15" aria-label="Restar 15 segundos">−15</button>
         <button class="secondary small" data-action="rest" data-id="15" aria-label="Sumar 15 segundos">+15</button>
         <button class="secondary small" data-action="stop-rest">Omitir</button></div>
         <form id="set-form" aria-labelledby="set-heading"><h3 id="set-heading">${edit ? `Editar serie ${editIndex + 1}` : `Registrar serie ${sets.length + 1}`}</h3>
           <div class="grid set-fields">
-            ${loaded ? `<label class="field">Carga (kg)<input name="kg" type="number" inputmode="decimal" min="0" max="999" step="any" value="${edit ? edit.kg ?? '' : latest?.kg ?? previous[0]?.sets.at(-1)?.kg ?? ''}"></label>` : ''}
+            ${loaded ? `<label class="field">Carga (kg)<input name="kg" type="number" inputmode="decimal" min="0" max="999" step="any" value="${edit ? edit.kg ?? '' : latest?.kg ?? ''}"></label>` : ''}
             <label class="field">${timed ? 'Segundos' : 'Reps'}<input name="amount" type="number" inputmode="numeric" min="1" max="${timed ? 600 : 250}" value="${(edit || latest)?.[timed ? 'seconds' : 'reps'] ?? ''}" required></label>
             ${timed ? '' : `<label class="field">RIR<input name="rir" type="number" inputmode="numeric" min="0" max="10" value="${edit?.rir ?? ''}"></label>`}
           </div>
           ${edit && Number.isInteger(edit.rest) ? `<p>Descanso previo registrado: ${edit.rest} s</p>` : ''}
           <label class="check"><input name="technique" type="checkbox" value="yes" ${edit?.technique ? 'checked' : ''}> Mantuve buena técnica y no sentí dolor</label>
-          <details ${edit?.notes ? 'open' : ''}><summary>Notas de la serie</summary><label class="field">Notas (opcional)<textarea name="notes" rows="2" maxlength="500"></textarea></label></details>
+          <details ${edit?.notes || edit?.pain ? 'open' : ''}><summary>Notas y molestias</summary>
+            <label class="check"><input type="checkbox" name="pain" value="yes" ${edit?.pain ? 'checked' : ''}> Sentí dolor durante esta serie</label>
+            <label class="field">Notas (opcional)<textarea name="notes" rows="2" maxlength="500"></textarea></label></details>
           <div class="actions"><button class="primary" type="submit">${edit ? 'Guardar edición' : 'Completar serie'}</button>
             ${edit ? '<button class="secondary" type="button" data-action="cancel-edit">Cancelar</button>' : ''}</div></form>`}
       ${sets.length ? `<table class="set-log"><caption>Series registradas</caption><thead><tr><th scope="col">Serie</th>${loaded ? '<th scope="col">kg</th>' : ''}
@@ -535,9 +596,9 @@ function showDetail(id) {
 }
 
 function saveProfile(profile) {
-  const plan = createProgram(profile);
-  if (!plan.length) return 'Selecciona equipo o cambia los ejercicios excluidos para que Temple pueda crear una sesión.';
+  if (!createProgram(profile).length) return 'Selecciona equipo o cambia los ejercicios excluidos para que Temple pueda crear una sesión.';
   const week = monday();
+  const plan = initialWeek(profile, week, localDate());
   const kept = state.weeks[week]?.some(session => state.sessions[sessionKey(week, session)]);
   if (!commit(next => {
     next.profile = { ...profile, firstWeek: next.profile?.firstWeek || week,
@@ -549,6 +610,7 @@ function saveProfile(profile) {
 }
 
 function render() {
+  displayedDate = localDate();
   recordElapsedWeeks();
   const hash = location.hash.slice(1);
   const page = ['hoy', 'plan', 'progreso', 'bienestar', 'perfil'].includes(hash) ? hash : 'hoy';
@@ -588,6 +650,11 @@ main.addEventListener('click', event => {
   if (!control) return;
   const { action, id, week } = control.dataset;
   if (action === 'open') openSession(week, id);
+  if (action === 'next-plan') {
+    selectedWeek = offsetDate(monday(), 7);
+    if (location.hash === '#plan') render();
+    else location.hash = 'plan';
+  }
   if (action === 'begin') beginSession(week, id);
   if (action === 'resume') showSession(id);
   if (action === 'exit' && location.hash === '#progreso') render();
@@ -596,6 +663,14 @@ main.addEventListener('click', event => {
   if (action === 'reschedule') reschedule(week, id);
   if (action === 'export') exportData();
   if (action === 'coach') answerCoach(id);
+  if (action === 'load-step') configureLoadStep();
+  if (action === 'use-weight') {
+    const input = main.querySelector('#set-form [name="kg"]');
+    if (input) {
+      input.value = id;
+      main.querySelector('#set-form [name="amount"]').focus();
+    }
+  }
   if (action === 'month') {
     const date = new Date(selectedMonth + '-01T12:00:00');
     date.setMonth(date.getMonth() + Number(id));
@@ -645,9 +720,18 @@ function exportData() {
   }
 }
 document.querySelectorAll('[data-page], .brand').forEach(link => link.addEventListener('click', () => {
+  if (link.hash === '#plan') selectedWeek = monday();
   if (link.hash === (location.hash || '#hoy')) render();
 }));
 window.addEventListener('hashchange', () => { if (location.hash !== '#content') render(); });
+function refreshCalendar() {
+  if (document.hidden || activeKey || modal.open || !['hoy', 'plan'].includes(currentPage) ||
+      localDate() === displayedDate) return;
+  selectedWeek = monday();
+  render();
+}
+document.addEventListener('visibilitychange', refreshCalendar);
+setInterval(refreshCalendar, 30_000);
 setInterval(updateTimer, 250);
 render();
 if (loadError) tell('Temple no pudo abrir tus datos locales.');

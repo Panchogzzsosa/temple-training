@@ -99,14 +99,15 @@ const pull = ['cable-row', 'machine-row', 'supported-row', 'band-row', 'prone-w'
 const hip = ['glute-bridge', 'leg-curl'];
 const core = ['plank', 'dead-bug'];
 
-function chooseDays(available, count) {
+function chooseDays(available, count, preferred) {
   let best = [];
   let bestScore = Infinity;
 
   function visit(days, nextIndex) {
     if (days.length === count) {
       const gaps = days.map((day, index) => (days[index + 1] ?? days[0] + 7) - day);
-      const score = gaps.reduce((sum, gap) => sum + gap ** 2, 0);
+      const score = gaps.reduce((sum, gap) => sum + gap ** 2, 0) -
+        days.filter(day => preferred.includes(day)).length;
       if (score < bestScore) {
         best = days;
         bestScore = score;
@@ -179,7 +180,7 @@ function guides(work) {
   return { warmup, cooldown };
 }
 
-export function createProgram(profile) {
+export function createProgram(profile, { limit = 7, preferred = [] } = {}) {
   if (!Array.isArray(profile?.days)) return [];
   const available = [...new Set(profile.days)].filter(day => Number.isInteger(day) && day >= 0 && day <= 6).sort((a, b) => a - b);
   if (!available.length) return [];
@@ -194,7 +195,7 @@ export function createProgram(profile) {
   const hipOptions = level >= 4 ? ['barbell-hinge', 'dumbbell-hinge', 'leg-curl', 'glute-bridge'] :
     level >= 2 ? ['dumbbell-hinge', 'leg-curl', 'glute-bridge'] : hip;
   const maxDays = level === 1 || profile.goal === 'habit' ? 2 : level === 2 ? 3 : 4;
-  const days = chooseDays(available, Math.min(maxDays, available.length));
+  const days = chooseDays(available, Math.min(maxDays, available.length, limit), preferred);
   const gaps = days.map((day, index) => (days[index + 1] ?? days[0] + 7) - day);
   const split = days.length >= 4 || gaps.includes(1);
   const start = (gaps.indexOf(Math.max(...gaps)) + 1) % days.length;

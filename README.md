@@ -12,6 +12,12 @@ npm run dev
 
 Abre `http://127.0.0.1:8040`. En Perfil puedes cargar como ejemplo los datos de 180 cm y 80 kg antes de guardar. En web, el contenido principal se almacena en caché después de la primera visita. El APK incluye el contenido principal y abre los videos externos en el navegador.
 
+## Cómo se adapta el plan
+
+- **Hoy** usa la fecha del dispositivo. Al crear el perfil, la primera semana empieza en los días disponibles que quedan. La vista **Ver próxima semana** muestra una propuesta basada en las sesiones registradas y permite revisarla.
+- La frecuencia considera días distintos de entrenamiento. La técnica, la recuperación y las molestias ajustan la exigencia. Las semanas con sesiones iniciadas conservan el plan que se usó.
+- Con cargas registradas, Temple sugiere un peso en ejercicios con equipo. Para proponer un aumento compara dos días con el mismo peso, el máximo de repeticiones, técnica controlada y recuperación. El salto de carga se configura por ejercicio y la sugerencia se aplica al tocar **Usar**.
+
 ## Construir Android
 
 ```sh
