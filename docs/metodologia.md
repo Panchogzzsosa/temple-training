@@ -1,0 +1,43 @@
+# Metodología de entrenamiento de Temple
+
+La primera versión aplica estas reglas al plan semanal, al registro por serie y a la revisión de recuperación. Los cambios de nivel se eligen en el perfil. Las propuestas automatizadas de frecuencia y especialización corresponden a una etapa posterior.
+
+## Niveles y cambios de programa
+
+Los niveles son decisiones de producto para graduar el acompañamiento. Sus rangos son puntos de partida y deben ajustarse a la disponibilidad, el objetivo y la recuperación. La guía ACSM admite distintas modalidades eficaces y encuentra beneficios del entrenamiento de fuerza progresivo en adultos sanos. Incluye opciones simples de iniciar y evita hacer del fallo muscular un objetivo de entrenamiento. [ACSM, actualización de 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
+
+| Nivel | Inicio sugerido | Señales para proponer el siguiente nivel |
+| --- | --- | --- |
+| Principiante absoluto | Dos sesiones de cuerpo completo en días separados cuando sea viable. Movimientos fáciles de aprender, pocas series de trabajo y margen amplio de repeticiones. | Puede ajustar el equipo, repetir la técnica y completar el plan con recuperación suficiente. |
+| Principiante en adaptación | Dos o tres sesiones de cuerpo completo según disponibilidad. Practica los mismos patrones y aprende a estimar el esfuerzo. | Técnica estable, sesiones sostenidas y capacidad para registrar repeticiones, esfuerzo y recuperación. |
+| Intermedio | Tres días de cuerpo completo o cuatro de torso y pierna tras confirmación. Prioriza fuerza o hipertrofia según el objetivo. | Tolera de forma sostenida una planificación diferenciada y obtiene datos suficientes para ajustar volumen o carga. |
+| Avanzado | Plan por bloques, reparto flexible del volumen y trabajo dirigido a prioridades. El usuario revisa cambios sustanciales. | Puede evaluar bloques, detectar fatiga y definir un objetivo de especialización. |
+| Experto | Programación individual por objetivo, calendario, experiencia y respuesta al bloque anterior. | Revisión de bloque con ajustes acordados. |
+
+Como regla inicial del producto, dos semanas completas con técnica estable, recuperación adecuada y días disponibles habilitan la revisión de frecuencia. El usuario puede mantener su frecuencia y progresar con ella. La frecuencia y el volumen se ajustan de uno en uno para poder interpretar la respuesta al cambio. Si hay poco tiempo, priorizar los movimientos principales y ofrecer reprogramar el resto. Los descansos previstos y las sesiones reprogramadas respetan la planificación acordada. Las sesiones completadas conservan su fecha e identidad.
+
+## Esfuerzo, recuperación y sobrecarga
+
+RIR significa repeticiones en reserva, una estimación de cuántas repeticiones con técnica similar podrían realizarse al terminar la serie. El registro admite «No sé». Usar RIR junto a técnica, rango y recuperación porque la estimación tiene error incluso en personas entrenadas. Un estudio con adultos entrenados observó hipertrofia de cuádriceps similar en ocho semanas con 1–2 RIR frente a fallo, con mayor fatiga aguda al llegar al fallo. El estudio no valida un margen óptimo universal. [Halperin et al.](https://pubmed.ncbi.nlm.nih.gov/34542869/) · [Refalo et al.](https://pubmed.ncbi.nlm.nih.gov/38393985/)
+
+El motor de decisión inicial usa estas reglas de producto:
+
+1. **Comenzar con margen.** Practicar el movimiento primero y elegir una carga ligera y controlable. Indicar un rango de repeticiones, descanso e instrucciones. La estatura, el peso corporal y la edad no bastan para calcular los kilos de salida de una máquina.
+2. **Registrar lo realizado.** Guardar carga, repeticiones o segundos según la unidad, descanso cuando se conozca, esfuerzo y evaluación de técnica. Separar las series de aproximación de las de trabajo. Preservar las entradas históricas sin asignarles repeticiones, tiempo ni RIR que nunca se registraron.
+3. **Verificar comparabilidad.** Para una sugerencia de incremento, exigir dos sesiones de trabajo consecutivas del mismo ejercicio, variante y equipo, con igual carga y objetivo comparable. Todas las series previstas deben alcanzar el extremo alto del rango con buena técnica. Exigir al menos 2 RIR en cada serie o el margen superior que requiera el plan en adaptación. Verificar recuperación favorable y ausencia de dolor registrado. Si falta un dato decisivo, mostrar qué falta y mantener la carga como opción.
+4. **Proponer y confirmar.** Ofrecer el menor salto que el equipo permita, si es razonable para la carga actual. Si el salto es desproporcionado o el incremento real es desconocido, mantener la carga o indicar que revise el siguiente escalón del equipo. La propuesta explica qué sesiones la respaldan y permanece opcional.
+5. **Responder a menor tolerancia.** Si las repeticiones caen bajo el mínimo, empeora la técnica o se acumula fatiga, sugerir mantener o reducir la exigencia. Si aparece dolor, interrumpir el movimiento y evitar recomendaciones automáticas de carga para ese ejercicio. Si persiste o preocupa, orientar a un profesional de salud.
+
+Para analizar los datos, el volumen de carga se expresa como suma de kilogramos por repeticiones de las series de trabajo registradas. Ejercicios de tiempo y peso corporal tienen tendencias propias. Los récords comparan el mismo movimiento y equipo con una convención explícita de carga total o por implemento. Series sin carga registrada quedan fuera del total de kilogramos levantados.
+
+## Alternativas, calentamiento y vuelta a la calma
+
+- Registrar el equipo disponible y las limitaciones antes de ordenar alternativas. Emparejar patrón, músculos principales, habilidad requerida y equipo real. Proponer, por ejemplo, prensa de piernas o una sentadilla a banco cuando la persona conoce y tolera ambas. Cada variante conserva sus propias cargas y récords. ACSM documenta resultados con equipos distintos y recomienda ajustar la modalidad al contexto. [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/)
+- Construir el calentamiento con activación ligera, movilidad relacionada con el plan y práctica específica del primer movimiento con series de aproximación. Para torso, elegir movilidad de hombros y escápulas. Para pierna, seleccionar cadera o tobillo según el movimiento. Para cuerpo completo, combinar los patrones que se trabajarán. La evidencia respalda un posible beneficio del calentamiento para el rendimiento y la selección del protocolo depende de la tarea. [Fradkin et al.](https://pubmed.ncbi.nlm.nih.gov/19996770/)
+- Tras cerrar una sesión, ofrecer descenso gradual del ritmo y respiración tranquila. Los estiramientos opcionales corresponden a los músculos trabajados y se realizan con tensión leve y sin dolor. En fichas de ejercicio, explicar posición, ajuste, ejecución, respiración y errores comunes. Para cada video, revisar la variante exacta, idioma, instrucciones, disponibilidad y condiciones de uso. Cuando falte un video verificado, mostrar la guía escrita y marcar su estado.
+
+## Cardio, nutrición y protección de datos
+
+- **Cardio.** Empezar por actividad ligera y duración tolerable, aumentar gradualmente según recuperación y registrar tipo, duración, distancia o ritmo cuando corresponda, e intensidad percibida. Mostrar la meta general de la OMS para adultos como referencia de largo plazo. La evidencia disponible respalda combinar cardio y fuerza para hipertrofia y fuerza máxima. La potencia explosiva puede requerir mayor separación entre estímulos. [OMS](https://www.who.int/publications/i/item/9789240015128) · [Schumann et al.](https://pubmed.ncbi.nlm.nih.gov/34757594/)
+- **Nutrición.** Empezar con peso fechado, promedio semanal, registro de ingesta y agua. Si se incorpora un estimador energético, identificar la ecuación y sus entradas, mostrar rangos como estimaciones y esperar datos suficientes antes de proponer cambios. El perfil de prueba de 180 cm y 80 kg carece de edad y otros datos para estimar su gasto. No se deben pedir fotografías para calcularlo. Un ensayo pequeño observó que excedentes más grandes se asociaron principalmente con más ganancia de grasa, lo que favorece movimientos conservadores y seguimiento de tendencias. [Mifflin et al.](https://pubmed.ncbi.nlm.nih.gov/2305711/) · [Helms et al.](https://pubmed.ncbi.nlm.nih.gov/37914977/)
+- **Datos sensibles.** La persona decide cuándo agregar medidas o fotografías. Antes de añadir sincronización de fotos, exigir almacenamiento privado, autorización por propietario y eliminación verificable. El motor de recomendaciones trabaja con señales registradas y no deduce lesiones, enfermedades ni composición corporal al analizar imágenes.
