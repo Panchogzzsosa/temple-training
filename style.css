@@ -41,7 +41,7 @@ li + li { margin-top: .4rem; }
   background: var(--bg);
 }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.235rem; font-weight: 720; letter-spacing: -.035em; }
-.brand img { flex: none; }
+.brand img { flex: none; border-radius: 8px; }
 .ui-icon { width: 1.2rem; height: 1.2rem; flex: none; }
 nav { display: flex; gap: clamp(4px, 2vw, 20px); }
 nav a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 46px; padding: .3rem .65rem; font-size: .84rem; color: var(--muted); }

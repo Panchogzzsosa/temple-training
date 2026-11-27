@@ -21,13 +21,16 @@ fi
 
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
-mkdir -p "$build/assets/src" "$build/classes" "$build/dex" "$build/generated"
-for asset in index.html style.css icon.svg worker.js temple.webmanifest; do
+mkdir -p "$build/assets/src" "$build/classes" "$build/dex" "$build/generated" "$build/res"
+for asset in index.html style.css icon.png worker.js temple.webmanifest; do
     cp "$project/$asset" "$build/assets/"
 done
 cp "$project"/src/*.mjs "$build/assets/src/"
 
-"$tools/aapt2" compile --dir "$project/android/res" -o "$build/res.zip"
+cp -R "$project/android/res/." "$build/res/"
+mkdir -p "$build/res/drawable-nodpi"
+cp "$project/icon.png" "$build/res/drawable-nodpi/temple_art.png"
+"$tools/aapt2" compile --no-crunch --dir "$build/res" -o "$build/res.zip"
 "$tools/aapt2" link --manifest "$project/android/AndroidManifest.xml" -I "$platform" \
     --java "$build/generated" -A "$build/assets" -o "$build/unsigned.apk" "$build/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$build/classes" \

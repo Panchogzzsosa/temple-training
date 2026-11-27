@@ -198,7 +198,7 @@ public final class TempleActivity extends Activity {
         switch (path) {
             case "index.html": return "text/html";
             case "style.css": return "text/css";
-            case "icon.svg": return "image/svg+xml";
+            case "icon.png": return "image/png";
             case "worker.js": return "text/javascript";
             case "temple.webmanifest": return "application/manifest+json";
             default: return path.matches("src/[a-z][a-z0-9-]*\\.mjs") ? "text/javascript" : null;
