@@ -124,8 +124,9 @@ dd small { font-size: .78rem; color: var(--muted); letter-spacing: 0; }
 .library-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 .library-item small { display: block; color: var(--muted); }
 .library-icon, .video-play { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 8px; color: var(--accent); background: #303b25; }
-.video-tile { display: flex; gap: 12px; align-items: center; padding: 12px; min-height: 48px; border: 1px solid #424b32; border-radius: 12px; background: #21291b; }
+.video-tile { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px; text-align: start; min-height: 48px; color: var(--ink); border: 1px solid #424b32; border-radius: 12px; background: #21291b; }
 .video-tile small { display: block; color: var(--muted); }
+.exercise-video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 10px; background: #000; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; }
 .field { display: grid; align-content: start; gap: .35rem; }
 input:not([type=checkbox]), select, textarea {

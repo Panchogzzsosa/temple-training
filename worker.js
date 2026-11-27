@@ -1,4 +1,4 @@
-const cacheName = 'temple-shell-v7';
+const cacheName = 'temple-shell-v8';
 const shell = ['./', './index.html', './style.css', './icon.png', './temple.webmanifest',
   './src/app.mjs', './src/program.mjs', './src/profile.mjs', './src/store.mjs', './src/wellness.mjs',
   './src/photos.mjs', './src/nutrition.mjs', './src/training.mjs'];

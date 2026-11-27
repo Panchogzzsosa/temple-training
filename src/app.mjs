@@ -566,7 +566,9 @@ function updateTimer() {
 function showDetail(id) {
   const item = exercises[id];
   if (!item) return;
-  const url = typeof item.video === 'string' && /^https:\/\/(www\.)?youtube\.com\/watch\?v=[\w-]{11}$/.test(item.video) ? item.video : null;
+  const videoId = typeof item.video === 'string'
+    ? /^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w-]{11})$/.exec(item.video)?.[1]
+    : null;
   const alternatives = Object.entries(exercises).filter(([other, exercise]) => other !== id &&
     exercise.movement === item.movement && !state.profile?.avoid.includes(other) &&
     (!state.profile || exercise.equipment === 'bodyweight' || state.profile.equipment.includes(exercise.equipment)));
@@ -577,11 +579,34 @@ function showDetail(id) {
     exercises[planned.id].unit === item.unit;
   modal.innerHTML = `<div class="line"><h2 id="detail-title">${item.name}</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar ficha" autofocus>✕</button></form></div>
     <p class="muted">${item.group} · ${equipment[item.equipment]}</p><ol>${item.cues.map(cue => `<li>${cue}</li>`).join('')}</ol>
-    ${url ? `<a class="video-tile" href="${url}" target="_blank" rel="noopener noreferrer"><span class="video-play">${icon('play')}</span><span><strong>Ver video en español</strong><small>YouTube ↗</small></span></a>` :
+    ${videoId ? `<section class="exercise-video" aria-label="Video del ejercicio">
+      <button class="video-tile" type="button"><span class="video-play">${icon('play')}</span><span><strong>Ver video en español</strong><small>Requiere conexión a internet</small></span></button>
+    </section>` :
     '<p class="muted">Aún no hay un video en español verificado para este ejercicio.</p>'}
     ${replaceable ? '<div class="actions"><button type="button" class="primary" id="replace-exercise">Usar en esta sesión</button></div>' : ''}
     ${alternatives.length ? `<h3 class="alternate-heading">Variaciones con el mismo patrón</h3><div class="actions">${alternatives.map(([other, exercise]) =>
       `<button class="secondary" type="button" data-alternative="${other}">${exercise.name}</button>`).join('')}</div>` : ''}`;
+  modal.querySelector('.video-tile')?.addEventListener('click', event => {
+    if (typeof window.TempleAndroid?.playVideo === 'function') {
+      window.TempleAndroid.playVideo(videoId, item.name);
+      return;
+    }
+    if (!navigator.onLine) {
+      const button = event.currentTarget;
+      button.querySelector('small').textContent = 'Conéctate a internet y vuelve a intentarlo';
+      return;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.title = `Video de ${item.name}`;
+    iframe.width = 560;
+    iframe.height = 315;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&hl=es`;
+    event.currentTarget.replaceWith(iframe);
+    iframe.focus();
+  });
   modal.querySelectorAll('[data-alternative]').forEach(button =>
     button.addEventListener('click', () => { showDetail(button.dataset.alternative); modal.querySelector('[autofocus]').focus(); }));
   modal.querySelector('#replace-exercise')?.addEventListener('click', () => {
@@ -731,6 +756,7 @@ function refreshCalendar() {
   render();
 }
 document.addEventListener('visibilitychange', refreshCalendar);
+modal.addEventListener('close', () => { if (!modal.open) modal.querySelector('.exercise-video iframe')?.remove(); });
 setInterval(refreshCalendar, 30_000);
 setInterval(updateTimer, 250);
 render();

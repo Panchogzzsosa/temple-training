@@ -7,16 +7,20 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 import java.io.IOException;
@@ -41,6 +45,10 @@ public final class TempleActivity extends Activity {
         + "base-uri 'none'; form-action 'none'";
     private FrameLayout root;
     private WebView appView;
+    private WebView playerView;
+    private LinearLayout videoPanel;
+    private View fullscreenVideo;
+    private WebChromeClient.CustomViewCallback fullscreenCallback;
     private ValueCallback<Uri[]> pendingPhoto;
     private String pendingExport;
 
@@ -67,6 +75,7 @@ public final class TempleActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // A new APK must always use its own bundled shell.
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
@@ -94,7 +103,7 @@ public final class TempleActivity extends Activity {
                 return true;
             }
         });
-        appView.addJavascriptInterface(new DataExport(), "TempleAndroid");
+        appView.addJavascriptInterface(new TempleBridge(), "TempleAndroid");
         root.addView(appView, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
@@ -118,8 +127,15 @@ public final class TempleActivity extends Activity {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
 
-    // The bridge has one write-only operation. The page is bundled, and the CSP blocks frames.
-    public final class DataExport {
+    // The bridged WebView serves bundled files only. The video WebView has no bridge.
+    public final class TempleBridge {
+        @JavascriptInterface
+        public void playVideo(String videoId, String title) {
+            if (videoId == null || !videoId.matches("[a-zA-Z0-9_-]{11}")) return;
+            final String label = title != null && title.length() <= 120 ? title : "Video del ejercicio";
+            runOnUiThread(() -> openVideoPlayer(videoId, label));
+        }
+
         @JavascriptInterface
         public void exportJson(String json) {
             if (json == null || json.length() > 16_000_000) {
@@ -134,6 +150,103 @@ public final class TempleActivity extends Activity {
             }
             runOnUiThread(() -> openExportPicker(json));
         }
+    }
+
+    private void openVideoPlayer(String videoId, String title) {
+        if (isFinishing() || isDestroyed() || !isShowingTemple() || playerView != null) return;
+        final String playerUrl = "https://www.youtube-nocookie.com/embed/" + videoId + "?playsinline=1&hl=es";
+        final int surface = getColor(R.color.temple_surface);
+        videoPanel = new LinearLayout(this);
+        videoPanel.setOrientation(LinearLayout.VERTICAL);
+        videoPanel.setBackgroundColor(surface);
+        Button close = new Button(this);
+        close.setAllCaps(false);
+        close.setText("‹  Volver a " + title);
+        close.setOnClickListener(view -> closeVideoPlayer());
+        videoPanel.addView(close, new LinearLayout.LayoutParams(-1, -2));
+
+        playerView = new WebView(this);
+        playerView.setBackgroundColor(surface);
+        playerView.setContentDescription(title);
+        WebSettings settings = playerView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        playerView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                return request.isForMainFrame() || !"https".equals(url.getScheme());
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (playerUrl.equals(request.getUrl().toString())) {
+                    showMessage("El video necesita conexión. Regresa a la ficha para intentarlo otra vez.");
+                }
+            }
+        });
+        playerView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (fullscreenVideo != null) {
+                    callback.onCustomViewHidden();
+                    return;
+                }
+                fullscreenVideo = view;
+                fullscreenCallback = callback;
+                videoPanel.setVisibility(View.INVISIBLE);
+                root.addView(view, new FrameLayout.LayoutParams(-1, -1));
+            }
+
+            @Override
+            public void onHideCustomView() {
+                closeFullscreenVideo();
+            }
+        });
+        videoPanel.addView(playerView, new LinearLayout.LayoutParams(-1, 0, 1f));
+        appView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        appView.setVisibility(View.INVISIBLE);
+        root.addView(videoPanel, new FrameLayout.LayoutParams(-1, -1));
+        close.requestFocus();
+        // YouTube uses the WebView base URL as the Referer for this embedded player.
+        String html = "<!doctype html><html lang=\"es\"><head>"
+            + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            + "<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">"
+            + "<style>body{margin:0;background:#101012;min-height:100vh;min-height:100dvh;"
+            + "display:grid;place-items:center}iframe{border:0;width:100%;width:min(100%,calc(100dvh * 16 / 9));"
+            + "height:auto;aspect-ratio:16/9;min-height:200px;background:black}</style></head><body>"
+            + "<iframe title=\"Video del ejercicio\" allow=\"encrypted-media; picture-in-picture; fullscreen\" "
+            + "allowfullscreen referrerpolicy=\"strict-origin-when-cross-origin\" src=\""
+            + playerUrl.replace("&", "&amp;") + "\"></iframe></body></html>";
+        playerView.loadDataWithBaseURL("https://" + getPackageName() + "/", html, "text/html", "UTF-8", null);
+    }
+
+    private void closeFullscreenVideo() {
+        if (fullscreenVideo == null) return;
+        root.removeView(fullscreenVideo);
+        fullscreenVideo = null;
+        WebChromeClient.CustomViewCallback callback = fullscreenCallback;
+        fullscreenCallback = null;
+        if (videoPanel != null) videoPanel.setVisibility(View.VISIBLE);
+        callback.onCustomViewHidden();
+    }
+
+    private void closeVideoPlayer() {
+        closeFullscreenVideo();
+        if (playerView == null) return;
+        WebView closing = playerView;
+        playerView = null;
+        closing.stopLoading();
+        videoPanel.removeView(closing);
+        root.removeView(videoPanel);
+        videoPanel = null;
+        closing.destroy();
+        appView.setVisibility(View.VISIBLE);
+        appView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        appView.requestFocus();
     }
 
     private void openExportPicker(String json) {
@@ -231,28 +344,19 @@ public final class TempleActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            Uri url = request.getUrl();
-            if (!request.isForMainFrame()) return true;
-            if (isAppOrigin(url)) return false;
-            String authority = url.getEncodedAuthority();
-            String query = url.getEncodedQuery();
-            if (request.hasGesture() && "https".equals(url.getScheme())
-                && ("youtube.com".equals(authority) || "www.youtube.com".equals(authority))
-                && "/watch".equals(url.getEncodedPath()) && query != null
-                && query.matches("v=[a-zA-Z0-9_-]{11}")) {
-                Intent openLink = new Intent(Intent.ACTION_VIEW, url);
-                openLink.addCategory(Intent.CATEGORY_BROWSABLE);
-                try {
-                    startActivity(openLink);
-                } catch (ActivityNotFoundException ignored) {
-                    showMessage("No se encontró una app para abrir el enlace.");
-                }
-            }
-            return true;
+            return !request.isForMainFrame() || !isAppOrigin(request.getUrl());
         }
     }
 
     private void goBack() {
+        if (fullscreenVideo != null) {
+            closeFullscreenVideo();
+            return;
+        }
+        if (playerView != null) {
+            closeVideoPlayer();
+            return;
+        }
         appView.evaluateJavascript(
             "(() => { const dialog = document.querySelector('dialog[open]'); "
                 + "if (!dialog) return false; dialog.close(); return true; })()",
@@ -277,6 +381,7 @@ public final class TempleActivity extends Activity {
     @Override
     protected void onPause() {
         appView.onPause();
+        if (playerView != null) playerView.onPause();
         super.onPause();
     }
 
@@ -284,11 +389,13 @@ public final class TempleActivity extends Activity {
     protected void onResume() {
         super.onResume();
         appView.onResume();
+        if (playerView != null) playerView.onResume();
     }
 
     @Override
     protected void onDestroy() {
         if (pendingPhoto != null) pendingPhoto.onReceiveValue(null);
+        closeVideoPlayer();
         root.removeView(appView);
         appView.destroy();
         super.onDestroy();

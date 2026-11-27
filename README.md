@@ -10,7 +10,7 @@ Entrenador personal para Android y web en español de México. Genera un plan de
 npm run dev
 ```
 
-Abre `http://127.0.0.1:8040`. En Perfil puedes cargar como ejemplo los datos de 180 cm y 80 kg antes de guardar. En web, el contenido principal se almacena en caché después de la primera visita. El APK incluye el contenido principal y abre los videos externos en el navegador.
+Abre `http://127.0.0.1:8040`. En Perfil puedes cargar como ejemplo los datos de 180 cm y 80 kg antes de guardar. En web, el contenido principal se almacena en caché después de la primera visita. El APK incluye el contenido principal. Las fichas con video abren un reproductor integrado de YouTube cuando lo solicitas. Los videos requieren internet.
 
 ## Cómo se adapta el plan
 
