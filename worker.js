@@ -1,7 +1,7 @@
-const cacheName = 'temple-shell-v9';
+const cacheName = 'temple-shell-v10';
 const shell = ['./', './index.html', './style.css', './icon.png', './temple.webmanifest',
   './src/app.mjs', './src/program.mjs', './src/profile.mjs', './src/store.mjs', './src/wellness.mjs',
-  './src/photos.mjs', './src/nutrition.mjs', './src/training.mjs'];
+  './src/photos.mjs', './src/nutrition.mjs', './src/training.mjs', './src/routine.mjs'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));

@@ -12,11 +12,11 @@ npm run dev
 
 Abre `http://127.0.0.1:8040`. En Perfil puedes cargar como ejemplo los datos de 180 cm y 80 kg antes de guardar. En web, el contenido principal se almacena en caché después de la primera visita. El APK incluye el contenido principal. Las fichas con video abren un reproductor integrado de YouTube cuando lo solicitas. Los videos requieren internet.
 
-## Cómo se adapta el plan
+## Rutina
 
-- **Hoy** usa la fecha del dispositivo. Al crear el perfil, la primera semana empieza en los días disponibles que quedan. La vista **Ver próxima semana** muestra una propuesta basada en las sesiones registradas y permite revisarla.
-- La frecuencia considera días distintos de entrenamiento. La técnica, la recuperación y las molestias ajustan la exigencia. Las semanas con sesiones iniciadas conservan el plan que se usó.
-- Con cargas registradas, Temple sugiere un peso en ejercicios con equipo. Para proponer un aumento compara dos días con el mismo peso, el máximo de repeticiones, técnica controlada y recuperación. El salto de carga se configura por ejercicio y la sugerencia se aplica al tocar **Usar**.
+- La semana sigue una rutina fija: lunes pecho y hombro, martes pierna, miércoles espalda y bíceps, jueves libre, viernes hombro y trapecio, sábado pecho y tríceps y domingo pierna. Cada sesión termina con un circuito de abdomen.
+- Si un día no entrenas, toca **No fui · recorrer**: esa sesión pasa al día siguiente y el resto de la rutina se recorre un día, incluido el jueves libre y la semana siguiente. El último recorrido se puede deshacer desde **Mi plan** mientras no hayas registrado una sesión posterior.
+- Con cargas registradas, Temple sugiere un peso en ejercicios con equipo. El salto de carga se configura por ejercicio y la sugerencia se aplica al tocar **Usar**.
 
 ## Construir Android
 

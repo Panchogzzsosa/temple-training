@@ -6,6 +6,7 @@ export const exercises = {
   },
   'goblet-squat': {
     name: 'Sentadilla con mancuerna', group: 'Piernas', movement: 'squat', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=LpVfe4h3ckk',
     cues: ['Sostén la mancuerna cerca del pecho.', 'Flexiona rodillas y cadera en un recorrido cómodo.', 'Empuja el suelo con todo el pie para volver.'],
   },
   'chair-squat': {
@@ -41,6 +42,7 @@ export const exercises = {
   },
   'machine-row': {
     name: 'Remo en máquina', group: 'Espalda', movement: 'row', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=roFws-EW4Xo',
     cues: ['Ajusta el asiento para alcanzar los agarres con los hombros relajados.', 'Lleva los codos atrás sin despegarte del respaldo o apoyo.', 'Deja que los brazos regresen despacio.'],
   },
   'supported-row': {
@@ -76,7 +78,8 @@ export const exercises = {
     cues: ['Siéntate estable y lleva las mancuernas a la altura de los hombros.', 'Empuja hacia arriba sin inclinarte hacia atrás.', 'Baja lentamente dentro de un recorrido cómodo.'],
   },
   'lateral-raise': {
-    name: 'Elevación lateral con mancuernas', group: 'Hombros', movement: 'shoulder', equipment: 'dumbbells', unit: 'reps',
+    name: 'Elevación lateral con mancuernas', group: 'Hombros', movement: 'shoulder-raise', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=dt-S7DpfDm0',
     cues: ['Elige mancuernas ligeras y flexiona un poco los codos.', 'Eleva los brazos dentro de un recorrido cómodo.', 'Baja despacio y mantén el torso quieto.'],
   },
   'calf-raise': {
@@ -90,6 +93,206 @@ export const exercises = {
   'dead-bug': {
     name: 'Extensión alterna boca arriba', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
     cues: ['Acuéstate boca arriba con cadera y rodillas flexionadas.', 'Extiende el brazo y la pierna contrarios sin arquear la espalda.', 'Regresa y alterna lados con control.'],
+  },
+  'cable-crossover': {
+    name: 'Cristos en polea', group: 'Pecho', movement: 'chest-fly', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=XnaMi2Gb_9Q',
+    cues: ['Coloca las poleas a la altura de los hombros y da un paso al frente.', 'Con los codos ligeramente flexionados, junta las manos frente al pecho.', 'Regresa despacio hasta sentir el estiramiento del pecho, sin adelantar los hombros.'],
+  },
+  'cable-fly-high-low': {
+    name: 'Cristos en polea alta y baja', group: 'Pecho', movement: 'chest-fly', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=TmYsga_aOfo',
+    cues: ['Polea alta: lleva las manos de arriba hacia la altura de la cadera.', 'Polea baja: lleva las manos de abajo hacia la altura de los hombros.', 'Mantén el pecho abierto y los codos fijos en todo el recorrido.'],
+  },
+  'decline-press': {
+    name: 'Press de pecho inferior en máquina', group: 'Pecho', movement: 'chest-press', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=23o5nck9zy8',
+    cues: ['Sube el asiento hasta arriba o uno o dos puntos menos; los codos quedarán más abajo.', 'Empuja hacia abajo y al frente sin despegar la espalda.', 'Al final del movimiento saca el pecho y contrae fuerte.'],
+  },
+  'push-up': {
+    name: 'Lagartijas', group: 'Pecho', movement: 'chest-press', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=OgmRlOgwHw8',
+    cues: ['Manos un poco más abiertas que los hombros y cuerpo en línea recta.', 'Baja el pecho cerca del suelo con los codos a unos 45 grados.', 'Empuja sin hundir la cadera.'],
+  },
+  'front-raise': {
+    name: 'Elevaciones frontales con mancuernas', group: 'Hombros', movement: 'shoulder-raise', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=kLbvYQ-l4BA',
+    cues: ['De pie, con las mancuernas frente a los muslos.', 'Sube los brazos al frente hasta la altura de los hombros.', 'Baja lento, sin balancear el cuerpo.'],
+  },
+  'rear-delt-raise': {
+    name: 'Elevaciones posteriores con mancuernas', group: 'Hombro posterior', movement: 'rear-delt', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=qwV_zzYDsW8',
+    cues: ['De pie, inclina el tronco al frente con la espalda recta.', 'Abre los brazos hacia los lados con los codos ligeramente flexionados.', 'Baja controlado sin encoger los hombros.'],
+  },
+  'seated-lateral-raise': {
+    name: 'Elevaciones laterales sentado', group: 'Hombros', movement: 'shoulder-raise', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=kPIFxsLfDdY',
+    cues: ['Siéntate con la espalda recta y las mancuernas a los lados.', 'Sube los brazos hasta la altura de los hombros, guiando con los codos.', 'Baja lento sin apoyar las mancuernas en el banco.'],
+  },
+  'seated-rear-delt': {
+    name: 'Deltoides posterior sentado', group: 'Hombro posterior', movement: 'rear-delt', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=o19mbG8MBtI',
+    cues: ['Sentado en la orilla del banco, inclina el pecho sobre los muslos.', 'Abre los brazos hacia los lados con los codos ligeramente flexionados.', 'Aprieta la parte de atrás del hombro y baja controlado.'],
+  },
+  'cable-rear-fly': {
+    name: 'Elevaciones posteriores en polea', group: 'Hombro posterior', movement: 'rear-delt', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=eiD8sPcTIPY',
+    cues: ['Toma los cables cruzados a la altura de los hombros.', 'Abre los brazos hacia atrás con los codos casi rectos.', 'Regresa despacio sin perder la postura.'],
+  },
+  'cable-front-raise': {
+    name: 'Elevación frontal en polea baja', group: 'Hombros', movement: 'shoulder-raise', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=FA6Rs9teP_E',
+    cues: ['Da la espalda a la polea baja y toma el agarre con una mano.', 'Sube el brazo al frente hasta la altura del hombro.', 'Baja lento; con mancuerna, alterna los brazos.'],
+  },
+  'machine-shoulder-press': {
+    name: 'Press militar en máquina', group: 'Hombros', movement: 'shoulder-press', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=279lKY6gi5o',
+    cues: ['Ajusta el asiento para que los agarres queden a la altura de los hombros.', 'Empuja hacia arriba sin bloquear los codos.', 'Baja controlado hasta la altura de las orejas. También puedes hacerlo con mancuernas.'],
+  },
+  'dumbbell-shrug': {
+    name: 'Trapecio con mancuernas', group: 'Trapecio', movement: 'shrug', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=2oiKODXPKqM',
+    cues: ['De pie, con las mancuernas a los lados.', 'Sube los hombros hacia las orejas sin flexionar los codos.', 'Sostén un segundo arriba y baja lento.'],
+  },
+  'leg-extension': {
+    name: 'Extensión de cuádriceps en máquina', group: 'Cuádriceps', movement: 'quad', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=GwkdX6k9314',
+    cues: ['Alinea la rodilla con el eje de la máquina y apoya el rodillo sobre el tobillo.', 'Extiende las piernas por completo y aprieta el cuádriceps.', 'Baja lento sin dejar caer el peso.'],
+  },
+  'single-leg-extension': {
+    name: 'Extensión de cuádriceps a una pierna', group: 'Cuádriceps', movement: 'quad', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=iEccauq05Yc',
+    cues: ['Ajusta la máquina igual que en la extensión con dos piernas.', 'Extiende una pierna a la vez hasta quedar recta.', 'Completa todas las repeticiones de un lado antes de cambiar.'],
+  },
+  'hip-adduction': {
+    name: 'Aductores en máquina', group: 'Aductores', movement: 'adduction', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=gm8oEdCQg4o',
+    cues: ['Siéntate con la espalda apoyada y las piernas abiertas sobre los cojines.', 'Cierra las piernas con fuerza hasta juntar los cojines.', 'Abre despacio sin dejar que el peso choque.'],
+  },
+  'lying-leg-curl': {
+    name: 'Curl femoral acostado', group: 'Isquiotibiales', movement: 'hamstring', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=C9YlA0vmSHA',
+    cues: ['Acuéstate boca abajo con el rodillo justo arriba de los talones.', 'Flexiona las rodillas sin levantar la cadera del banco.', 'Controla el regreso según el ritmo indicado.'],
+  },
+  'bulgarian-split-squat': {
+    name: 'Sentadilla búlgara', group: 'Piernas', movement: 'lunge', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=IdilLr9nyuQ',
+    cues: ['Apoya el empeine del pie de atrás sobre un banco.', 'Baja la rodilla trasera hacia el suelo con el tronco firme.', 'Empuja con el pie de adelante para subir.'],
+  },
+  'smith-lunge': {
+    name: 'Desplantes en Smith', group: 'Piernas', movement: 'lunge', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=dQoMiwr8Vho',
+    cues: ['Coloca la barra sobre la parte alta de la espalda y da un paso largo.', 'Baja hasta que ambas rodillas formen cerca de 90 grados.', 'Sube empujando con el pie de adelante. Usa poco peso.'],
+  },
+  'leg-press-calf': {
+    name: 'Pantorrilla en prensa', group: 'Pantorrillas', movement: 'calf', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=n4y5lpdoi68',
+    cues: ['Apoya solo la punta de los pies en la orilla baja de la plataforma.', 'Empuja con las puntas hasta estirar el tobillo por completo.', 'Baja lento hasta sentir el estiramiento de la pantorrilla.'],
+  },
+  'straight-arm-pulldown': {
+    name: 'Pullover en polea', group: 'Espalda', movement: 'vertical-pull', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=dTbh56xxX-g',
+    cues: ['Toma la barra o cuerda de la polea alta con los brazos casi rectos.', 'Inclínate un poco y lleva las manos hacia los muslos.', 'Sube controlado sin flexionar los codos.'],
+  },
+  'pull-up': {
+    name: 'Dominadas', group: 'Espalda', movement: 'vertical-pull', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=8mhDd9Ahl1M',
+    cues: ['Cuelga de la barra con las manos un poco más abiertas que los hombros.', 'Sube llevando el pecho hacia la barra.', 'Baja por completo con control.'],
+  },
+  'barbell-row': {
+    name: 'Remo con barra', group: 'Espalda', movement: 'row', equipment: 'barbell', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=3adnRn0fXLY',
+    cues: ['Inclina el tronco con la espalda recta y las rodillas ligeramente flexionadas.', 'Jala la barra hacia el abdomen con agarre abierto.', 'Baja controlado sin redondear la espalda.'],
+  },
+  'supinated-pulldown': {
+    name: 'Jalón con agarre supino', group: 'Espalda', movement: 'vertical-pull', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=Hd5xwxjU8_A',
+    cues: ['Toma la barra con las palmas viendo hacia ti.', 'Jala hacia el pecho con los codos hacia el frente.', 'Sube despacio hasta estirar los brazos.'],
+  },
+  'hammer-row': {
+    name: 'Remo en Hammer', group: 'Espalda', movement: 'row', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=szWUsssDrGg',
+    cues: ['Apoya el pecho en el cojín y toma los agarres.', 'Jala con los codos hacia atrás apretando la espalda.', 'Haz las repeticiones con agarre cerrado, medio y abierto.'],
+  },
+  'dumbbell-curl': {
+    name: 'Curl con mancuernas', group: 'Bíceps', movement: 'biceps', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=rqy0oxx__sU',
+    cues: ['De pie, con los codos pegados al cuerpo.', 'Sube las mancuernas girando las palmas hacia arriba.', 'Baja lento sin balancear el tronco.'],
+  },
+  'rope-hammer-curl': {
+    name: 'Martillos con cuerda en polea', group: 'Bíceps', movement: 'biceps', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=gL428OTY9Bo',
+    cues: ['Toma la cuerda de la polea baja con las palmas viéndose entre sí.', 'Flexiona los codos sin despegarlos del cuerpo.', 'Baja despacio hasta estirar los brazos.'],
+  },
+  'hammer-curl': {
+    name: 'Martillos con mancuerna', group: 'Bíceps', movement: 'biceps', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=RHdacbwKbTo',
+    cues: ['Sostén las mancuernas con las palmas viéndose entre sí.', 'Sube sin mover los codos de su lugar.', 'Mantén un ritmo constante en las 30 repeticiones.'],
+  },
+  'bench-press': {
+    name: 'Press de pecho plano', group: 'Pecho', movement: 'chest-press', equipment: 'barbell', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=xxVztNVtoSE',
+    cues: ['Acuéstate con los ojos debajo de la barra y los pies firmes en el suelo.', 'Baja la barra a la mitad del pecho con los codos a unos 45 grados.', 'Empuja hacia arriba sin despegar la espalda. También puedes usar mancuernas.'],
+  },
+  'dumbbell-fly': {
+    name: 'Cristos con mancuernas', group: 'Pecho', movement: 'chest-fly', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=OrlXQdNwNwM',
+    cues: ['Acostado, sube las mancuernas sobre el pecho con los codos un poco flexionados.', 'Abre los brazos en arco hasta sentir el estiramiento.', 'Cierra apretando el pecho. Usa un peso liviano.'],
+  },
+  'incline-dumbbell-press': {
+    name: 'Press superior con mancuernas', group: 'Pecho', movement: 'chest-press', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=oTD5g77GgSA',
+    cues: ['Inclina el banco entre 30 y 45 grados.', 'Baja las mancuernas a los lados del pecho superior.', 'Empuja hacia arriba juntándolas ligeramente. Usa un peso pesado.'],
+  },
+  'triceps-rope-pushdown': {
+    name: 'Tríceps con cuerda', group: 'Tríceps', movement: 'triceps', equipment: 'cable', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=Fv7v6IAHc0I',
+    cues: ['Toma la cuerda de la polea alta con los codos pegados al cuerpo.', 'Extiende los brazos y separa la cuerda al final.', 'Sube despacio sin mover los codos.'],
+  },
+  'skull-crusher': {
+    name: 'Rompecráneos', group: 'Tríceps', movement: 'triceps', equipment: 'dumbbells', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=_n194KVOxLU',
+    cues: ['Acostado, sube las mancuernas o la barra sobre el pecho.', 'Flexiona solo los codos y baja el peso hacia la frente.', 'Extiende los brazos sin abrir los codos.'],
+  },
+  'machine-dip': {
+    name: 'Fondos en máquina', group: 'Tríceps', movement: 'triceps', equipment: 'machines', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=lzgdTSng91A',
+    cues: ['Siéntate con la espalda apoyada y toma los agarres cerrados.', 'Empuja hacia abajo hasta extender los codos.', 'Sube controlado sin encoger los hombros.'],
+  },
+  'russian-twist': {
+    name: 'Giros rusos', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=RWVdiCURfig',
+    cues: ['Sentado, inclina el tronco hacia atrás con la espalda recta.', 'Gira el tronco de un lado al otro.', 'Cuenta una repetición por cada lado.'],
+  },
+  'bicycle-crunch': {
+    name: 'Crunch bicicleta', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=ibGRT6byKHI',
+    cues: ['Acostado, manos detrás de la cabeza sin jalar el cuello.', 'Lleva el codo hacia la rodilla contraria mientras estiras la otra pierna.', 'Alterna los lados con control.'],
+  },
+  'side-plank-crunch': {
+    name: 'Plancha lateral con crunch', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=wREfZ9rT4FY',
+    cues: ['Apóyate de lado sobre el antebrazo con la cadera arriba.', 'Lleva el codo de arriba hacia la rodilla de arriba.', 'Haz todas las repeticiones y cambia de lado.'],
+  },
+  'side-plank': {
+    name: 'Plancha lateral', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'seconds',
+    video: 'https://www.youtube.com/watch?v=kyOeSuh7LLo',
+    cues: ['Apóyate de lado sobre el antebrazo, con el codo debajo del hombro.', 'Sube la cadera hasta formar una línea recta.', 'Sostén el tiempo indicado por cada lado.'],
+  },
+  'air-bicycle': {
+    name: 'Bicicleta', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=Q5b2E65cces',
+    cues: ['Acostado, con la zona lumbar pegada al suelo.', 'Pedalea en el aire con las piernas.', 'Mantén el abdomen apretado todo el tiempo.'],
+  },
+  'alternate-leg-raise': {
+    name: 'Elevación de pierna alterna', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=kdJj6w1XRrQ',
+    cues: ['Acostado o apoyado en los antebrazos, con las piernas estiradas.', 'Sube una pierna y luego la otra sin tocar el suelo.', 'Cuenta una repetición por cada pierna.'],
+  },
+  'leg-raise': {
+    name: 'Elevación de piernas completas', group: 'Abdomen', movement: 'core', equipment: 'bodyweight', unit: 'reps',
+    video: 'https://www.youtube.com/watch?v=bz-sVK8jHgE',
+    cues: ['Acostado, con las manos debajo de la cadera.', 'Sube ambas piernas estiradas hasta 90 grados.', 'Bájalas lento sin arquear la espalda baja.'],
   },
 };
 
@@ -158,7 +361,7 @@ function fitSession(work, minutes) {
 function guides(work) {
   const movements = new Set(work.map(({ id }) => exercises[id].movement));
   const lower = ['squat', 'hinge', 'hip-extension', 'knee-flexion', 'calf'].some(id => movements.has(id));
-  const upper = ['push', 'row', 'vertical-pull', 'vertical-push', 'shoulder', 'scapular'].some(id => movements.has(id));
+  const upper = ['push', 'row', 'vertical-pull', 'vertical-push', 'shoulder-raise', 'scapular'].some(id => movements.has(id));
   const warmup = ['Empieza con unos minutos de caminata o pedaleo suave.'];
   const cooldown = ['Camina lentamente y deja que la respiración vuelva a un ritmo cómodo.'];
 

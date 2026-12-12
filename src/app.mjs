@@ -1,11 +1,12 @@
-import { exercises, createProgram } from './program.mjs';
+import { exercises } from './program.mjs';
 import { renderProfile, dayNames, equipment } from './profile.mjs';
 import { renderWellness } from './wellness.mjs';
 import { mountPhotos } from './photos.mjs';
 import { mountNutrition } from './nutrition.mjs';
 import { emptyState, loadState, saveState, localDate, monday, offsetDate, sessionKey, readSet,
   volume, adherence } from './store.mjs';
-import { initialWeek, weeklyProposal, weightAdvice } from './training.mjs';
+import { weightAdvice } from './training.mjs';
+import { routineWeek, routineIds, canSkip, skip, canUndo, undo, preview, slotFor, templates } from './routine.mjs';
 
 const main = document.querySelector('main');
 const modal = document.querySelector('dialog');
@@ -70,40 +71,29 @@ function commit(change) {
 
 function calendarAdherence() {
   const today = localDate();
-  if (!state.profile) return adherence({}, {}, today);
-  return adherence(state.weeks, state.sessions, today, state.profile.createdOn);
+  const weeks = { ...state.weeks };
+  for (let week = state.routine.start; week <= monday(); week = offsetDate(week, 7)) weeks[week] = planFor(week);
+  return adherence(weeks, state.sessions, today, state.profile?.createdOn);
 }
 
-function recordElapsedWeeks() {
-  if (!state.profile) return;
-  const current = monday();
-  const missing = {};
-  for (let week = state.profile.firstWeek; week <= current; week = offsetDate(week, 7)) {
-    if (!state.weeks[week]) missing[week] = planFor(week, { ...state.weeks, ...missing });
-  }
-  if (Object.keys(missing).length) commit(next => { Object.assign(next.weeks, missing); });
+// Weeks before the fixed routine keep the plan that was saved at the time.
+function planFor(week) {
+  if (state.routine && week >= state.routine.start) return routineWeek(state.routine, week);
+  return state.weeks[week] || [];
 }
 
-function planFor(week, weeks = state.weeks) {
-  if (weeks[week]) return weeks[week];
-  if (!state.profile || week < state.profile.firstWeek) return [];
-  if (week === state.profile.firstWeek) return initialWeek(state.profile, week, state.profile.createdOn || week);
-  return weeklyProposal(state.profile, week, weeks, state.sessions, localDate()).plan;
-}
-
-function pendingWeek(week) {
-  return Boolean(state.profile && week > monday() && !state.weeks[week]);
+function loggedDates() {
+  return Object.entries(state.sessions).map(([key, log]) => offsetDate(key.slice(0, 10), log.plan.day));
 }
 
 function getUpcoming() {
-  const week = monday();
   const today = localDate();
-  const plan = planFor(week).filter(item => !state.sessions[sessionKey(week, item)]?.completedAt);
-  const session = plan.find(item => offsetDate(week, item.day) >= today);
-  if (session) return { session, week };
-  const next = offsetDate(week, 7);
-  if (pendingWeek(next)) return { week: next, pending: true };
-  return { session: planFor(next).find(item => !state.sessions[sessionKey(next, item)]?.completedAt), week: next };
+  for (let week = monday(); week <= offsetDate(monday(), 14); week = offsetDate(week, 7)) {
+    const session = planFor(week).find(item => offsetDate(week, item.day) >= today &&
+      !state.sessions[sessionKey(week, item)]?.completedAt);
+    if (session) return { session, week };
+  }
+  return {};
 }
 
 function pageHeader(kicker, title, copy = '') {
@@ -121,9 +111,10 @@ function weekStrip(week, plan) {
 }
 
 function dayStatus(date, item, log) {
+  if (state.routine?.skips.includes(date)) return { label: 'No fuiste, la rutina se recorrió', tone: 'is-rest', mark: '↷' };
   if (log?.programComplete) return { label: 'Sesión completa', tone: 'is-done', mark: '✓' };
   if (log) return { label: log.completedAt ? 'Sesión parcial' : 'En curso', tone: 'is-partial', mark: '◐' };
-  if (item && date < localDate() && date >= state.profile?.createdOn) return { label: 'Sesión pendiente', tone: 'is-missed', mark: '×' };
+  if (item && date < localDate() && date >= (state.profile?.createdOn || state.routine?.start || '')) return { label: 'Sesión pendiente', tone: 'is-missed', mark: '×' };
   if (item && date >= localDate()) return { label: 'Sesión prevista', tone: 'is-planned', mark: '•' };
   return { label: item ? 'Sin registro' : 'Sin sesión', tone: 'is-rest', mark: '–' };
 }
@@ -142,48 +133,49 @@ function sessionList(week, plan) {
   return `<div class="session-list">${plan.map(session => {
     const log = state.sessions[sessionKey(week, session)];
     return `<article class="session-row"><div><span class="eyebrow">${dayNames[session.day]} · ${weekLabel(offsetDate(week, session.day))}</span><h3>${session.title}</h3><p>${session.exercises.length} ejercicios${session.minutes ? ` · ${session.minutes} min` : ''}</p></div>
-      <div class="actions">${!log && week >= monday() && freeDays(week, plan).length ? `<button type="button" class="secondary" data-action="reschedule" data-id="${session.id}" data-week="${week}">Cambiar día</button>` : ''}
+      <div class="actions">${!log && canSkip(state.routine, offsetDate(week, session.day), localDate(), loggedDates()) ? `<button type="button" class="secondary" data-action="skip" data-id="${offsetDate(week, session.day)}">No fui · recorrer</button>` : ''}
       <button type="button" class="secondary" data-action="open" data-id="${session.id}" data-week="${week}">${log?.completedAt ? 'Ver sesión' : log ? 'Continuar' : 'Abrir sesión'} <span aria-hidden="true">↗</span></button></div></article>`;
   }).join('')}</div>`;
 }
 
-function freeDays(week, plan) {
-  return (state.profile?.days || []).filter(day => !plan.some(item => item.day === day) && offsetDate(week, day) >= localDate());
+const dateName = value => `${dayNames[(new Date(value + 'T12:00:00').getDay() + 6) % 7]} ${weekLabel(value)}`;
+
+function skipDay(date) {
+  if (!canSkip(state.routine, date, localDate(), loggedDates())) return;
+  const title = templates[slotFor(state.routine, date)].title;
+  const moved = preview(skip(state.routine, date), offsetDate(date, 1));
+  modal.innerHTML = `<div class="line"><h2 id="detail-title">¿No fuiste el ${dateName(date).toLowerCase()}?</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar">✕</button></form></div>
+    <p>${title} pasa al día siguiente y el resto de la rutina se recorre un día, también hacia la próxima semana.</p>
+    <ul>${moved.map(item => `<li>${dateName(item.date)} · ${item.title}</li>`).join('')}</ul>
+    <div class="actions"><button class="primary" type="button" id="confirm-skip">Recorrer rutina</button><form method="dialog"><button class="secondary">Cancelar</button></form></div>`;
+  modal.showModal();
+  modal.querySelector('#confirm-skip').addEventListener('click', () => {
+    if (!canSkip(state.routine, date, localDate(), loggedDates())) return;
+    if (!commit(next => { next.routine = skip(next.routine, date); })) return;
+    modal.close();
+    render();
+    tell(`Rutina recorrida. ${title} queda para el ${dateName(offsetDate(date, 1)).toLowerCase()}.`);
+  });
 }
 
-function reschedule(week, id) {
-  const plan = planFor(week);
-  const session = plan.find(item => item.id === id);
-  const days = freeDays(week, plan);
-  if (!session || !days.length || state.sessions[sessionKey(week, session)]) return;
-  modal.innerHTML = `<div class="line"><h2 id="detail-title">Cambiar día</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar">✕</button></form></div>
-    <p>${session.title}. Procura dejar un día entre sesiones que trabajen los mismos grupos musculares.</p>
-    <form id="move-day" aria-labelledby="detail-title"><label class="field">Nuevo día<select name="day">${days.map(day =>
-    `<option value="${day}">${dayNames[day]} · ${weekLabel(offsetDate(week, day))}</option>`).join('')}</select></label>
-    <button class="primary" type="submit">Guardar fecha</button></form>`;
-  modal.showModal();
-  modal.querySelector('#move-day').addEventListener('submit', event => {
-    event.preventDefault();
-    const day = Number(new FormData(event.currentTarget).get('day'));
-    if (!freeDays(week, planFor(week)).includes(day) || state.sessions[sessionKey(week, session)]) return;
-    if (!commit(next => { next.weeks[week] = plan.map(item => item.id === id ? { ...item, day } : item).sort((a, b) => a.day - b.day); })) return;
-    modal.close();
-    renderPlan();
-    main.querySelector(`[data-action="open"][data-id="${id}"]`)?.focus();
-    tell('Fecha actualizada.');
-  });
+function undoSkip() {
+  if (!canUndo(state.routine, loggedDates())) return;
+  if (!commit(next => { next.routine = undo(next.routine); })) return;
+  render();
+  tell('Se deshizo el último recorrido.');
 }
 
 function renderHome() {
   const draft = Object.entries(state.sessions).filter(([, item]) => !item.completedAt).sort((a, b) => b[1].startedAt.localeCompare(a[1].startedAt))[0];
-  const { session, week, pending } = getUpcoming();
+  const { session, week } = getUpcoming();
   const current = monday();
   const plan = planFor(current);
   const completed = plan.filter(item => state.sessions[sessionKey(current, item)]?.programComplete).length;
   const stats = calendarAdherence();
   const today = localDate();
   const todaySession = session && offsetDate(week, session.day) === today;
-  const missed = plan.find(item => offsetDate(current, item.day) < today && !state.sessions[sessionKey(current, item)]);
+  const missed = plan.find(item => offsetDate(current, item.day) < today && canSkip(state.routine, offsetDate(current, item.day), today, loggedDates()));
+  const skippable = todaySession && canSkip(state.routine, today, today, loggedDates());
   const dayText = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(today + 'T12:00:00'));
   main.innerHTML = `<header class="page-head home-head"><div><p class="eyebrow">${dayText}</p><h1>Hoy</h1></div>
     <a href="#progreso" class="streak-chip" aria-label="${stats.streak} sesiones en racha, ver progreso">${icon('bolt')} <strong>${stats.streak}</strong> Racha</a></header>
@@ -191,33 +183,33 @@ function renderHome() {
       <section class="sheet dashboard-week"><div class="line"><h2>Tu semana</h2><a class="quiet-link" href="#plan">Ver plan <span aria-hidden="true">↗</span></a></div>
         ${weekStrip(current, plan)}</section>
       <section class="hero">
-        <div class="hero-content"><p class="eyebrow">${draft ? 'En curso' : todaySession ? 'Entrenamiento de hoy' : session ? 'Próxima sesión' : pending ? 'Próxima semana' : 'Primer paso'}</p>
-        <h2>${draft ? draft[1].plan.title : session ? session.title : pending ? 'Pendiente de definir' : 'Crea tu plan'}</h2>
-        <p>${draft ? 'Continúa donde te quedaste.' : session ? `${dayNames[session.day]}, ${weekLabel(offsetDate(week, session.day))} · ${session.exercises.length} ejercicios` : pending ? 'Se ajustará con los resultados de esta semana.' : 'Configura tu nivel, equipo y días disponibles.'}</p></div>
+        <div class="hero-content"><p class="eyebrow">${draft ? 'En curso' : todaySession ? 'Entrenamiento de hoy' : 'Próxima sesión'}</p>
+        <h2>${draft ? draft[1].plan.title : session ? session.title : 'Día libre'}</h2>
+        <p>${draft ? 'Continúa donde te quedaste.' : session ? `${dayNames[session.day]}, ${weekLabel(offsetDate(week, session.day))} · ${session.exercises.length} ejercicios` : ''}</p></div>
         ${ring('Avance del plan semanal', completed, plan.length)}
         <div class="actions">${draft ? `<button class="primary" data-action="resume" data-id="${draft[0]}">Continuar sesión <span aria-hidden="true">→</span></button>` :
-        session ? `<button class="primary" data-action="open" data-id="${session.id}" data-week="${week}">Ver entrenamiento <span aria-hidden="true">→</span></button>` :
-        pending ? '<button class="primary" type="button" data-action="next-plan">Ver próxima semana <span aria-hidden="true">→</span></button>' :
-        `<a class="primary" href="#perfil">${state.profile ? 'Ajustar mi perfil' : 'Crear mi perfil'} <span aria-hidden="true">→</span></a>`}</div>
+        session ? `<button class="primary" data-action="open" data-id="${session.id}" data-week="${week}">Ver entrenamiento <span aria-hidden="true">→</span></button>` : ''}
+        ${!draft && skippable ? `<button class="secondary" type="button" data-action="skip" data-id="${today}">No fui hoy · recorrer</button>` : ''}</div>
       </section>
       <aside class="sheet side"><h2>Resumen semanal</h2>
         <dl class="stat-pair"><div><dt>Sesiones completas</dt><dd>${completed}<small> / ${plan.length}</small></dd></div><div><dt>Mejor racha</dt><dd>${stats.best}<small> sesiones</small></dd></div></dl>
-        ${missed ? '<p>Tienes una sesión pendiente. Puedes retomarla desde el plan.</p>' : ''}
-        ${state.profile && (!pending || draft) ? '<button class="secondary" type="button" data-action="next-plan">Ver próxima semana</button>' : ''}
+        ${missed ? `<p>No registraste ${missed.title.toLowerCase()} del ${dayNames[missed.day].toLowerCase()}. Puedes recorrer la rutina para no perderla.</p>
+          <button class="secondary" type="button" data-action="skip" data-id="${offsetDate(current, missed.day)}">Recorrer desde el ${dayNames[missed.day].toLowerCase()}</button>` : ''}
+        <button class="secondary" type="button" data-action="next-plan">Ver próxima semana</button>
         <a class="quiet-link" href="#progreso">Ver progreso <span aria-hidden="true">↗</span></a></aside>
     </div>`;
   styleRings();
 }
 
 function renderPlan() {
-  const pending = pendingWeek(selectedWeek);
-  const plan = pending ? [] : planFor(selectedWeek);
-  main.innerHTML = pageHeader('Calendario', 'Mi plan', 'Consulta tus sesiones y prepara el entrenamiento de la semana.') +
+  const plan = planFor(selectedWeek);
+  const undoable = canUndo(state.routine, loggedDates());
+  main.innerHTML = pageHeader('Calendario', 'Mi plan', 'Tu rutina fija con jueves libre. Si un día no vas, recorre la rutina y nada se pierde.') +
     `<section class="sheet"><div class="line"><h2>Semana del ${weekLabel(selectedWeek)}</h2><div class="actions">
       <button class="secondary small" data-action="week" data-id="-7" aria-label="Semana anterior">←</button>
       <button class="secondary small" data-action="week" data-id="7" aria-label="Semana siguiente">→</button></div></div>
-      ${pending ? pendingWeekSummary() : `${weekStrip(selectedWeek, plan)}${plan.length ? sessionList(selectedWeek, plan) : '<p class="muted">No hay sesiones guardadas para esta semana.</p>'}`}</section>
-    ${pending ? '' : reviewCard()}
+      ${weekStrip(selectedWeek, plan)}${plan.length ? sessionList(selectedWeek, plan) : '<p class="muted">No hay sesiones guardadas para esta semana.</p>'}
+      ${undoable ? `<p class="muted">Último recorrido: ${dateName(state.routine.skips.at(-1)).toLowerCase()}. <button type="button" class="secondary small" data-action="undo-skip">Deshacer</button></p>` : ''}</section>
     <section class="sheet"><div class="line"><h2>Biblioteca de ejercicios</h2></div>
       <search><label class="field" for="library-search">Buscar por ejercicio, músculo o equipo</label><input id="library-search" type="search" autocomplete="off"></search>
       <div id="library-results" class="library"></div></section>`;
@@ -227,65 +219,10 @@ function renderPlan() {
   renderLibrary();
 }
 
-function pendingWeekSummary() {
-  const next = selectedWeek === offsetDate(monday(), 7);
-  const proposal = next ? weeklyProposal(state.profile, selectedWeek, state.weeks, state.sessions, localDate()) : null;
-  return `<div class="pending-week"><h3>Pendiente de definir</h3>
-    <p>Temple ajustará esta semana según los días que entrenes y cómo te vaya en la semana anterior.</p>
-    ${proposal?.plan.length ? `<details><summary>Ver propuesta provisional</summary><p>${proposal.reason}</p>
-      <ul>${proposal.plan.map(item => `<li>${dayNames[item.day]} · ${item.title}</li>`).join('')}</ul>
-      <button type="button" class="secondary" data-action="review">Revisar y confirmar</button></details>` : ''}</div>`;
-}
-
-function reviewCard() {
-  if (!state.profile || selectedWeek < monday() || !planFor(selectedWeek).length) return '';
-  if (planFor(selectedWeek).some(item => state.sessions[sessionKey(selectedWeek, item)])) return '';
-  const proposal = weeklyProposal(state.profile, selectedWeek, state.weeks, state.sessions, localDate());
-  return `<section class="sheet"><h2>Revisión semanal</h2><p>${proposal.reason}</p>
-    <button type="button" class="secondary" data-action="review">Revisar mi semana</button></section>`;
-}
-
-function showReview() {
-  const week = selectedWeek;
-  const plan = planFor(week);
-  const today = localDate();
-  const { result } = weeklyProposal(state.profile, week, state.weeks, state.sessions, today);
-  const questions = [['recovered', '¿Te recuperaste bien entre sesiones?'],
-    ['technique', '¿Mantuviste una técnica que pudiste controlar?'], ['pain', '¿Sentiste dolor durante alguna sesión?']];
-  modal.innerHTML = `<div class="line"><h2 id="detail-title">Revisión semanal</h2><form method="dialog"><button class="secondary small" aria-label="Cerrar revisión">✕</button></form></div>
-    <p>${result.completed} de ${result.expected} sesiones previstas completadas. Registraste entrenamiento en ${result.attended} días distintos.</p>
-    <form id="checkin" aria-labelledby="detail-title">${questions.map(([name, question]) => `<fieldset><legend>${question}</legend><div class="choices">
-      <label><input required type="radio" value="yes" name="${name}"> Sí</label>
-      <label><input type="radio" value="no" name="${name}"> No</label></div></fieldset>`).join('')}
-      <button class="primary" type="submit">Ver propuesta</button></form>`;
-  modal.showModal();
-  modal.querySelector('#checkin').addEventListener('submit', event => {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const checkin = Object.fromEntries(questions.map(([name]) => [name, fields.get(name) === 'yes']));
-    const proposal = weeklyProposal(state.profile, week, state.weeks, state.sessions, today, checkin);
-    const remaining = proposal.plan.filter(item => offsetDate(week, item.day) >= today);
-    modal.innerHTML = `<h2 id="detail-title">Propuesta para tu semana</h2><p>${proposal.reason}</p>
-      ${remaining.length ? `<p>${remaining.map(item => dayNames[item.day]).join(' · ')}</p>` : ''}
-      <div class="actions">${remaining.length ? '<button class="primary" type="button" id="apply-review">Confirmar plan</button>' : ''}
-      <form method="dialog"><button class="secondary">Cancelar</button></form></div>`;
-    const confirm = modal.querySelector('#apply-review');
-    (confirm || modal.querySelector('button')).focus();
-    confirm?.addEventListener('click', () => {
-      if (plan.some(item => state.sessions[sessionKey(week, item)])) return;
-      if (!commit(next => { next.weeks[week] = remaining; })) return;
-      modal.close();
-      renderPlan();
-      main.querySelector('[data-action="review"]')?.focus();
-      tell('Plan semanal confirmado.');
-    });
-  });
-}
-
 function renderLibrary() {
   const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const query = normalize(libraryQuery.trim());
-  const matches = Object.entries(exercises).filter(([, item]) =>
+  const matches = Object.entries(exercises).filter(([id, item]) => routineIds.has(id) && !item.base &&
     normalize([item.name, item.group, equipment[item.equipment]].join(' ')).includes(query));
   main.querySelector('#library-results').innerHTML = matches.map(([id, item]) =>
     `<button type="button" class="library-item" data-action="detail" data-id="${id}"><span class="library-icon">${icon(item.video ? 'play' : 'weights')}</span><span><strong>${item.name}</strong><small>${item.group} · ${equipment[item.equipment]}</small></span><span aria-hidden="true">›</span></button>`).join('') ||
@@ -343,10 +280,9 @@ function renderMonth() {
     <div class="month-grid">${dayNames.map(name => `<span class="month-weekday">${name.slice(0, 3)}</span>`).join('')}
     ${'<span aria-hidden="true"></span>'.repeat(start)}${days.map((day, index) => {
       const week = monday(new Date(day + 'T12:00:00'));
-      const pending = pendingWeek(week);
-      const item = !pending && planFor(week).find(session => offsetDate(week, session.day) === day);
+      const item = planFor(week).find(session => offsetDate(week, session.day) === day);
       const log = item && state.sessions[sessionKey(week, item)];
-      const { label, tone, mark } = pending ? { label: 'Plan pendiente de definir', tone: 'is-rest', mark: '–' } : dayStatus(day, item, log);
+      const { label, tone, mark } = dayStatus(day, item, log);
       return `<div class="month-day ${tone}" role="img" aria-label="${weekLabel(day)}, ${label}" ${day === localDate() ? 'aria-current="date"' : ''}>
         <strong>${index + 1}</strong><small aria-hidden="true">${mark}</small></div>`;
     }).join('')}</div>
@@ -354,15 +290,14 @@ function renderMonth() {
 }
 
 function answerCoach(question) {
-  const { session, week, pending } = getUpcoming();
+  const { session, week } = getUpcoming();
   const thisMonth = localDate().slice(0, 7);
   const logs = Object.values(state.sessions).filter(item => item.completedAt &&
     localDate(new Date(item.completedAt)).startsWith(thisMonth));
   const stats = calendarAdherence();
   const answers = {
     today: session ? `Tu próxima sesión pendiente es ${session.title}, prevista para el ${weekLabel(offsetDate(week, session.day))}.` :
-      pending ? 'Tu próxima semana está pendiente de definir. Puedes revisar la propuesta desde Hoy.' :
-      'Guarda tu perfil para tener un plan de entrenamiento.',
+      'No hay sesiones próximas.',
     month: `Este mes finalizaste ${logs.length} sesiones, ${logs.filter(item => item.programComplete).length} de ellas completas. Registraste ${logs.flatMap(item => Object.values(item.sets).flat()).length} series.`,
     adherence: stats.planned ? `Completaste ${stats.completed} de ${stats.planned} sesiones programadas hasta hoy. Tu racha actual es de ${stats.streak} sesiones.` :
       'Aún no hay sesiones programadas hasta hoy.',
@@ -412,7 +347,6 @@ function beginSession(week, id) {
   if (!session) return;
   const key = sessionKey(week, session);
   if (!state.sessions[key] && !commit(next => {
-    next.weeks[week] = plan;
     next.sessions[key] = { plan: session, startedAt: new Date().toISOString(), sets: {}, recovered: null };
   })) return;
   showSession(key);
@@ -495,7 +429,8 @@ function renderWorkout() {
       <p class="muted">${logged} de ${total} series previstas</p>
       <div class="exercise-tabs">${log.plan.exercises.map((entry, index) => `<button type="button" data-action="exercise" data-id="${index}" aria-pressed="${index === selectedExercise}"><span>${exercises[entry.id].name}</span><small>${log.sets[entry.id]?.length || 0}/${entry.sets}</small></button>`).join('')}</div></aside>
     <section class="sheet work-area"><p class="eyebrow">${exercise.group}</p><h2>${exercise.name}</h2>
-      <p>${item.sets} series · ${item.min}–${item.max} ${timed ? 's' : 'reps'} · ${item.rest} s de descanso${timed ? '' : ` · RIR ${item.rir}`}</p>
+      <p>${item.scheme || `${item.sets} series · ${item.min}–${item.max} ${timed ? 's' : 'reps'}`} · ${item.rest} s de descanso${item.rir === null || item.rir === undefined ? '' : ` · RIR ${item.rir}`}</p>
+      ${item.notes ? `<p class="muted">${item.notes}</p>` : ''}
       <button type="button" class="secondary" data-action="detail" data-id="${item.id}">Ver técnica y video</button>
       ${!log.completedAt && !edit && !sets.length ? loadHint(advice) : ''}
       ${log.completedAt && !edit ? '' : `<div id="rest" class="rest" hidden><span>Descanso <strong role="timer"></strong></span>
@@ -588,9 +523,8 @@ function showDetail(id) {
   const videoId = typeof item.video === 'string'
     ? /^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w-]{11})$/.exec(item.video)?.[1]
     : null;
-  const alternatives = Object.entries(exercises).filter(([other, exercise]) => other !== id &&
-    exercise.movement === item.movement && !state.profile?.avoid.includes(other) &&
-    (!state.profile || exercise.equipment === 'bodyweight' || state.profile.equipment.includes(exercise.equipment)));
+  const alternatives = Object.entries(exercises).filter(([other, exercise]) => other !== id && routineIds.has(other) &&
+    !exercise.base && exercise.movement === item.movement && exercise.unit === item.unit);
   const log = state.sessions[activeKey];
   const planned = log?.plan.exercises[selectedExercise];
   const replaceable = log && !log.completedAt && planned.id !== id && !log.sets[planned.id]?.length &&
@@ -640,22 +574,15 @@ function showDetail(id) {
 }
 
 function saveProfile(profile) {
-  if (!createProgram(profile).length) return 'Selecciona equipo o cambia los ejercicios excluidos para que Temple pueda crear una sesión.';
-  const week = monday();
-  const plan = initialWeek(profile, week, localDate());
-  const kept = state.weeks[week]?.some(session => state.sessions[sessionKey(week, session)]);
   if (!commit(next => {
-    next.profile = { ...profile, firstWeek: next.profile?.firstWeek || week,
-      createdOn: next.profile?.createdOn || localDate() };
-    if (!kept) next.weeks[week] = plan;
+    next.profile = { ...next.profile, ...profile, createdOn: next.profile?.createdOn || localDate() };
   })) return 'No se guardó el perfil. Inténtalo de nuevo.';
-  tell(kept ? 'Perfil guardado. El ajuste se aplicará en las próximas semanas.' : 'Perfil y plan guardados.');
+  tell('Perfil guardado.');
   location.hash = 'hoy';
 }
 
 function render() {
   displayedDate = localDate();
-  recordElapsedWeeks();
   const hash = location.hash.slice(1);
   const page = ['hoy', 'plan', 'progreso', 'bienestar', 'perfil'].includes(hash) ? hash : 'hoy';
   activeKey = null;
@@ -703,8 +630,8 @@ main.addEventListener('click', event => {
   if (action === 'resume') showSession(id);
   if (action === 'exit' && location.hash === '#progreso') render();
   if (action === 'detail') showDetail(id);
-  if (action === 'review') showReview();
-  if (action === 'reschedule') reschedule(week, id);
+  if (action === 'skip') skipDay(id);
+  if (action === 'undo-skip') undoSkip();
   if (action === 'export') exportData();
   if (action === 'coach') answerCoach(id);
   if (action === 'load-step') configureLoadStep();
@@ -778,6 +705,8 @@ document.addEventListener('visibilitychange', refreshCalendar);
 modal.addEventListener('close', () => { if (!modal.open) modal.querySelector('.exercise-video iframe')?.remove(); });
 setInterval(refreshCalendar, 30_000);
 setInterval(updateTimer, 250);
+if (!loadError && !state.routine) commit(next => { next.routine = { start: monday(), from: localDate(), skips: [] }; });
+state.routine ??= { start: monday(), from: localDate(), skips: [] };
 render();
 if (loadError) tell('Temple no pudo abrir tus datos locales.');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./worker.js').catch(() => {});
